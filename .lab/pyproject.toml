@@ -1,0 +1,39 @@
+[project]
+name = "repeaterbeater-lab"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "rockintosh", email = "rockintosh29@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "kokoro>=0.9.4",
+    "numpy>=2.5.5",
+    "pypdfium2>=5.15.2",
+    "soundfile>=0.14.0",
+    "torch>=2.11.0",
+]
+
+[project.scripts]
+repeaterbeater-lab = "repeaterbeater_lab:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+  { index = "pytorch-cu128" }
+]
+torchvision = [
+  { index = "pytorch-cu128" }
+]
+torchaudio = [
+  { index = "pytorch-cu128" }
+]
