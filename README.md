@@ -4,8 +4,6 @@ Una mascota pixel art que vive en tu escritorio y te lee PDFs en voz alta,
 resaltando la palabra que va diciendo. 100% local: sin internet, sin cuentas,
 sin servicios de pago.
 
-> 🚧 En desarrollo. Hecho con cariño para Noa.
-
 ## Características (planeadas)
 - Lectura de PDFs con texto seleccionable
 - Voces en español e inglés (Kokoro vía ONNX)
