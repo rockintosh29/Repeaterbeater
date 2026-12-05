@@ -1,50 +1,81 @@
 ﻿using System.Diagnostics;
 using System.Text;
 using KokoroSharp;
+using Repeaterbeater.Engine.Narration;
 using Repeaterbeater.Engine.Pdf;
+using KokoroSharp.Processing;
 
 Console.OutputEncoding = Encoding.UTF8;
 
+const int SampleRate = 24000;
+const int BytesPerSample = 2; // KokoroSharp returns raw 16-bit mono PCM
+const double BytesPerSecond = SampleRate * BytesPerSample;
+
 if (args.Length < 3)
 {
-    Console.WriteLine("Uso: dotnet run -- <ruta.pdf> <página (desde 1)> <es|en> [voz]");
+    Console.WriteLine("Usage: dotnet run -- <file.pdf> <page (1-based)> <es|en> [voice]");
     return 1;
 }
 
-var ruta = args[0];
-var numPagina = int.Parse(args[1]);
+var path = args[0];
+var pageNumber = int.Parse(args[1]);
 var lang = args[2];
 
-var vocesPorDefecto = new Dictionary<string, string> { ["es"] = "ef_dora", ["en"] = "af_heart" };
-if (!vocesPorDefecto.TryGetValue(lang, out var nombreVoz))
+var defaultVoices = new Dictionary<string, string> { ["es"] = "ef_dora", ["en"] = "af_heart" };
+if (!defaultVoices.TryGetValue(lang, out var voiceName))
 {
-    Console.WriteLine("Idioma no soportado. Usa 'es' o 'en'.");
+    Console.WriteLine("Unsupported language. Use 'es' or 'en'.");
     return 1;
 }
-if (args.Length >= 4) nombreVoz = args[3];
+if (args.Length >= 4) voiceName = args[3];
 
-using var pdf = new PdfTextExtractor(ruta);
-var texto = pdf.GetPageText(numPagina);
-Console.WriteLine($"{texto.Length} caracteres: {texto[..Math.Min(120, texto.Length)]}...");
+using var pdf = new PdfTextExtractor(path);
+var text = pdf.GetPageText(pageNumber);
+var sentences = SentenceSplitter.Split(text);
+Console.WriteLine($"{text.Length} chars, {sentences.Count} sentences");
 
 var sw = Stopwatch.StartNew();
-var synth = KokoroWavSynthesizer.LoadModel(); // la primera vez descarga el modelo
-var voz = KokoroVoiceManager.GetVoice(nombreVoz);
-Console.WriteLine($"Carga del modelo: {sw.Elapsed.TotalSeconds:F1}s");
+var synth = KokoroWavSynthesizer.LoadModel(); 
+var voice = KokoroVoiceManager.GetVoice(voiceName);
+var pipeline = new KokoroTTSPipelineConfig
+{
+    SecondsOfPauseBetweenProperSegments = new PauseAfterSegmentStrategy(
+        CommaPause: 0.1f, PeriodPause: 0.25f, QuestionMarkPause: 0.25f,
+        ExclamationMarkPause: 0.25f, NewLinePause: 0.25f, OthersPause: 0.25f)
+};
+synth.Synthesize(lang == "es" ? "Hola." : "Hello.", voice, pipeline);
+Console.WriteLine($"Model load (incl. warm-up): {sw.Elapsed.TotalSeconds:F1}s");
+
+var audio = new List<byte>();
+var words = new List<WordTiming>();
+double firstAudioAt = 0;
 
 sw.Restart();
-byte[] wav = synth.Synthesize(texto, voz);
-var tGen = sw.Elapsed.TotalSeconds;
+foreach (var sentence in sentences)
+{
+    var pcm = synth.Synthesize(sentence, voice, pipeline);
+    if (firstAudioAt == 0) firstAudioAt = sw.Elapsed.TotalSeconds;
 
-// Duración a partir del encabezado WAV: bytes de audio / bytes por segundo (offset 28)
-var bytesPorSegundo = BitConverter.ToInt32(wav, 28);
-var dur = (double)(wav.Length - 44) / bytesPorSegundo;
+    var start = audio.Count / BytesPerSecond;
+    var duration = pcm.Length / BytesPerSecond;
+    words.AddRange(WordTimingEstimator.Estimate(sentence, start, duration));
+    audio.AddRange(pcm);
+}
+var genSeconds = sw.Elapsed.TotalSeconds;
+var audioSeconds = audio.Count / BytesPerSecond;
 
 Directory.CreateDirectory("out");
-var salida = Path.Combine("out", $"{Path.GetFileNameWithoutExtension(ruta)}_p{numPagina}_{lang}_{nombreVoz}_ks.wav");
-KokoroWavSynthesizer.SaveAudioToFile(wav, salida);
+var output = Path.Combine("out", $"{Path.GetFileNameWithoutExtension(path)}_p{pageNumber}_{lang}_{voiceName}_sent.wav");
+KokoroWavSynthesizer.SaveAudioToFile(audio.ToArray(), output);
 
-Console.WriteLine($"Audio: {dur:F1}s | Generación: {tGen:F1}s | RTF: {tGen / dur:F2}");
-Console.WriteLine($"Guardado en {salida}");
+Console.WriteLine($"Audio: {audioSeconds:F1}s | Generation: {genSeconds:F1}s | RTF: {genSeconds / audioSeconds:F2}");
+Console.WriteLine($"First audio ready after: {firstAudioAt:F2}s");
+Console.WriteLine($"Saved to {output}");
+Console.WriteLine();
+
+void Print(int i) => Console.WriteLine($"{i,4}  {words[i].Start,7:F2} – {words[i].End,7:F2}  {words[i].Word}");
+for (var i = 0; i < Math.Min(15, words.Count); i++) Print(i);
+Console.WriteLine("   ...");
+for (var i = Math.Max(15, words.Count - 5); i < words.Count; i++) Print(i);
 
 return 0;

@@ -1,31 +1,40 @@
 # Repeaterbeater 🎧
 
-Una mascota pixel art que vive en tu escritorio y te lee PDFs en voz alta,
-resaltando la palabra que va diciendo. 100% local: sin internet, sin cuentas,
-sin servicios de pago.
+A pixel-art desktop pet that reads PDFs aloud and highlights the word being
+spoken. 100% local: no internet, no accounts, no paid services.
 
-## Características (planeadas)
-- Lectura de PDFs con texto seleccionable
-- Voces en español e inglés (Kokoro vía ONNX)
-- Resaltado de la palabra actual
-- Recuerda dónde te quedaste
+> 🚧 Work in progress. Made with love for Noa.
 
-## Estructura
-| Carpeta | Qué es |
+## Features (planned)
+- Read PDFs with selectable text
+- Spanish and English voices (Kokoro via [KokoroSharp](https://github.com/Lyrcaxis/KokoroSharp), CPU only)
+- Highlight the current word
+- Remember where you left off
+
+## Repository layout
+| Folder | What it is |
 |---|---|
-| `.lab/` | Laboratorio en Python para probar voces y velocidad |
-| *(pronto)* `engine/` | Motor en C#: PDF → texto → voz |
-| *(pronto)* `app/` | Proyecto Godot 4 con la mascota y la interfaz |
+| `.lab/` | Python sandbox used to evaluate voices and speed |
+| `engine/` | C# engine: PDF → clean text → speech |
+| *(soon)* `app/` | Godot 4 project with the pet and the UI |
 
-## Laboratorio (requisitos)
-- Windows 10/11, [uv](https://docs.astral.sh/uv/), [espeak-ng](https://github.com/espeak-ng/espeak-ng/releases)
-- GPU NVIDIA opcional
+## Engine (requirements)
+- Windows 10/11, [.NET 8 SDK](https://dotnet.microsoft.com/download)
+- No GPU needed. The Kokoro model (~320 MB) is downloaded on first run.
+
+```
+cd engine/Repeaterbeater.Engine
+dotnet run -- path/to/file.pdf 6 es
+```
+
+## Lab (optional)
+- [uv](https://docs.astral.sh/uv/), [espeak-ng](https://github.com/espeak-ng/espeak-ng/releases)
 
 ```
 cd .lab
 uv sync
-uv run python scripts/poc.py ruta/al.pdf --lang es --page 0
+uv run python scripts/poc.py path/to/file.pdf --lang es --page 0
 ```
 
-## Licencia
+## License
 MIT
