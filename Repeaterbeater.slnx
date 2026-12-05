@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/app/">
+    <Project Path="app/Repeaterbeater.csproj">
+      <BuildType Project="Debug" />
+    </Project>
+  </Folder>
+  <Folder Name="/engine/">
+    <Project Path="engine/Repeaterbeater.Cli/Repeaterbeater.Cli.csproj" />
+    <Project Path="engine/Repeaterbeater.Core/Repeaterbeater.Core.csproj" />
+  </Folder>
+</Solution>
