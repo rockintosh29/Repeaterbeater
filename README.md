@@ -3,8 +3,6 @@
 A pixel-art desktop pet that reads PDFs aloud and highlights the word being
 spoken. 100% local: no internet, no accounts, no paid services.
 
-> 🚧 Work in progress. Made with love for Noa.
-
 ## Features (planned)
 - Read PDFs with selectable text
 - Spanish and English voices (Kokoro via [KokoroSharp](https://github.com/Lyrcaxis/KokoroSharp), CPU only)
