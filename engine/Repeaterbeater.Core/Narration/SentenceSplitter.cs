@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Repeaterbeater.Engine.Narration;
+namespace Repeaterbeater.Core.Narration;
 
 public static class SentenceSplitter
 {

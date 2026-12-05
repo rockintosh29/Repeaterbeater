@@ -1,8 +1,8 @@
 ﻿using System.Diagnostics;
 using System.Text;
 using KokoroSharp;
-using Repeaterbeater.Engine.Narration;
-using Repeaterbeater.Engine.Pdf;
+using Repeaterbeater.Core.Narration;
+using Repeaterbeater.Core.Pdf;
 using KokoroSharp.Processing;
 
 Console.OutputEncoding = Encoding.UTF8;

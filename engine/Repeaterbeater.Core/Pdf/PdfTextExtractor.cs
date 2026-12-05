@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.Content;
 
-namespace Repeaterbeater.Engine.Pdf;
+namespace Repeaterbeater.Core.Pdf;
 
 public sealed record PdfLine(double YRatio, string Text);
 

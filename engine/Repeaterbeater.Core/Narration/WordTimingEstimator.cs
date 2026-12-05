@@ -1,4 +1,4 @@
-namespace Repeaterbeater.Engine.Narration;
+namespace Repeaterbeater.Core.Narration;
 
 public sealed record WordTiming(string Word, double Start, double End);
 

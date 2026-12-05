@@ -25,6 +25,9 @@ cd engine/Repeaterbeater.Engine
 dotnet run -- path/to/file.pdf 6 es
 ```
 
+## App (requirements)
+- [Godot 4.7.2 .NET](https://godotengine.org/download) — the **.NET** edition (the standard/Steam one has no C# support)
+
 ## Lab (optional)
 - [uv](https://docs.astral.sh/uv/), [espeak-ng](https://github.com/espeak-ng/espeak-ng/releases)
 
